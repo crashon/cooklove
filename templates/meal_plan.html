@@ -1,0 +1,616 @@
+{% extends "base.html" %}
+
+{% block title %}식단 생성 - CookLove{% endblock %}
+
+{% block content %}
+<!-- 식단 생성 헤더 -->
+<section class="meal-plan-header py-5 bg-gradient-primary text-white">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">맞춤 식단 생성</h1>
+        <p class="lead">개인 취향과 목표에 맞는 건강한 식단을 자동으로 만들어드립니다</p>
+    </div>
+</section>
+
+<!-- 식단 생성 위자드 -->
+<section class="meal-plan-wizard py-5">
+    <div class="container">
+        <!-- 진행 단계 표시 -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="progress-steps d-flex justify-content-between">
+                    <div class="step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">취향 선택</div>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">목표 설정</div>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">식단 미리보기</div>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">완료</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 단계별 콘텐츠 -->
+        <div class="wizard-content">
+            <!-- 1단계: 취향 선택 -->
+            <div class="wizard-step active" id="step1">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white text-center">
+                                <h4 class="mb-0">좋아하는 음식을 선택해주세요</h4>
+                                <small>최대 10개까지 선택 가능합니다</small>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3" id="favoriteRecipes">
+                                    <!-- JavaScript로 동적 생성 -->
+                                </div>
+                                <div class="text-center mt-4">
+                                    <p class="text-muted">선택된 음식: <span id="selectedCount">0</span>/10</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 추가 취향 설정 -->
+                        <div class="card border-0 shadow-sm mt-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">추가 취향 설정</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">맛 선호도</label>
+                                        <div class="taste-preferences">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="매운맛" id="spicy">
+                                                <label class="form-check-label" for="spicy">매운맛</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="단맛" id="sweet">
+                                                <label class="form-check-label" for="sweet">단맛</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="짠맛" id="salty">
+                                                <label class="form-check-label" for="salty">짠맛</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">식단 유형</label>
+                                        <div class="diet-types">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="dietType" value="일반식" id="normal" checked>
+                                                <label class="form-check-label" for="normal">일반식</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="dietType" value="채식" id="vegetarian">
+                                                <label class="form-check-label" for="vegetarian">채식</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="dietType" value="다이어트" id="diet">
+                                                <label class="form-check-label" for="diet">다이어트</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button class="btn btn-primary btn-lg px-5" onclick="nextStep(2)">다음 단계</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2단계: 목표 설정 -->
+            <div class="wizard-step" id="step2">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white text-center">
+                                <h4 class="mb-0">목표를 설정해주세요</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">하루 목표 칼로리</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="dailyCalories" 
+                                                   value="2000" min="1200" max="3000">
+                                            <span class="input-group-text">kcal</span>
+                                        </div>
+                                        <small class="form-text text-muted">권장: 성인 남성 2500kcal, 성인 여성 2000kcal</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">식단 기간</label>
+                                        <select class="form-select" id="mealPeriod">
+                                            <option value="weekly">주간 식단 (7일)</option>
+                                            <option value="monthly">월간 식단 (30일)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">예산 범위</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="dailyBudget" 
+                                                   value="15000" min="5000" max="50000" step="1000">
+                                            <span class="input-group-text">원/일</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">식사 횟수</label>
+                                        <select class="form-select" id="mealsPerDay">
+                                            <option value="2">2끼 (아침, 저녁)</option>
+                                            <option value="3" selected>3끼 (아침, 점심, 저녁)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- 목표별 추천 설정 -->
+                                <div class="mt-4">
+                                    <h6>목표별 추천 설정</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="card goal-card" onclick="setGoal('weight-loss')">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-weight fa-2x text-danger mb-2"></i>
+                                                    <h6>체중 감량</h6>
+                                                    <small class="text-muted">1800kcal, 저칼로리</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card goal-card" onclick="setGoal('maintenance')">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-balance-scale fa-2x text-success mb-2"></i>
+                                                    <h6>체중 유지</h6>
+                                                    <small class="text-muted">2000kcal, 균형식</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card goal-card" onclick="setGoal('muscle-gain')">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-dumbbell fa-2x text-primary mb-2"></i>
+                                                    <h6>근육 증가</h6>
+                                                    <small class="text-muted">2500kcal, 고단백</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button class="btn btn-outline-secondary btn-lg me-3" onclick="prevStep(1)">이전</button>
+                            <button class="btn btn-primary btn-lg px-5" onclick="generateMealPlan()">식단 생성</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3단계: 식단 미리보기 -->
+            <div class="wizard-step" id="step3">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-warning text-dark text-center">
+                                <h4 class="mb-0">생성된 식단</h4>
+                                <small>마음에 들지 않는 요리는 클릭해서 변경할 수 있습니다</small>
+                            </div>
+                            <div class="card-body">
+                                <div id="mealPlanPreview">
+                                    <!-- JavaScript로 동적 생성 -->
+                                </div>
+                                
+                                <!-- 식단 요약 -->
+                                <div class="meal-summary mt-4 p-4 bg-light rounded">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <h5 class="text-primary" id="totalCalories">0</h5>
+                                            <small class="text-muted">총 칼로리</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <h5 class="text-success" id="totalPrice">0</h5>
+                                            <small class="text-muted">총 비용</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <h5 class="text-info" id="avgCalories">0</h5>
+                                            <small class="text-muted">일평균 칼로리</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <h5 class="text-warning" id="avgPrice">0</h5>
+                                            <small class="text-muted">일평균 비용</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button class="btn btn-outline-secondary btn-lg me-3" onclick="prevStep(2)">이전</button>
+                            <button class="btn btn-outline-primary btn-lg me-3" onclick="regenerateMealPlan()">다시 생성</button>
+                            <button class="btn btn-success btn-lg px-5" onclick="saveMealPlan()">식단 저장</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4단계: 완료 -->
+            <div class="wizard-step" id="step4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6 text-center">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body py-5">
+                                <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
+                                <h2 class="mb-3">식단 생성 완료!</h2>
+                                <p class="lead text-muted mb-4">맞춤 식단이 성공적으로 생성되었습니다.</p>
+                                
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <a href="/my-meal-plans" class="btn btn-primary btn-lg">내 식단 보기</a>
+                                    <button class="btn btn-outline-primary btn-lg" onclick="downloadMealPlan()">PDF 다운로드</button>
+                                    <button class="btn btn-outline-secondary btn-lg" onclick="startOver()">새 식단 만들기</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedRecipes = [];
+let currentMealPlan = null;
+let currentStep = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadFavoriteRecipes();
+});
+
+async function loadFavoriteRecipes() {
+    try {
+        const response = await fetch('/api/recipes?per_page=20');
+        const data = await response.json();
+        
+        const container = document.getElementById('favoriteRecipes');
+        container.innerHTML = data.recipes.map(recipe => `
+            <div class="col-md-6 col-lg-4">
+                <div class="card recipe-select-card" onclick="toggleRecipeSelection(${recipe.id}, '${recipe.name}', ${recipe.calories}, ${recipe.price})">
+                    <div class="card-body text-center p-3">
+                        <div class="recipe-image mb-2">
+                            ${recipe.image_url ? 
+                                `<img src="${recipe.image_url}" alt="${recipe.name}" class="img-fluid rounded" style="height: 80px; object-fit: cover;">` :
+                                `<i class="fas fa-utensils fa-2x text-muted"></i>`
+                            }
+                        </div>
+                        <h6 class="card-title mb-1">${recipe.name}</h6>
+                        <small class="text-muted">${recipe.calories}kcal • ${recipe.price.toLocaleString()}원</small>
+                        <div class="selection-indicator">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('요리 데이터 로드 실패:', error);
+    }
+}
+
+function toggleRecipeSelection(id, name, calories, price) {
+    const card = event.currentTarget;
+    const index = selectedRecipes.findIndex(r => r.id === id);
+    
+    if (index > -1) {
+        // 선택 해제
+        selectedRecipes.splice(index, 1);
+        card.classList.remove('selected');
+    } else {
+        // 선택 추가 (최대 10개)
+        if (selectedRecipes.length < 10) {
+            selectedRecipes.push({ id, name, calories, price });
+            card.classList.add('selected');
+        } else {
+            alert('최대 10개까지만 선택할 수 있습니다.');
+            return;
+        }
+    }
+    
+    document.getElementById('selectedCount').textContent = selectedRecipes.length;
+}
+
+function setGoal(goalType) {
+    const caloriesInput = document.getElementById('dailyCalories');
+    
+    switch(goalType) {
+        case 'weight-loss':
+            caloriesInput.value = 1800;
+            break;
+        case 'maintenance':
+            caloriesInput.value = 2000;
+            break;
+        case 'muscle-gain':
+            caloriesInput.value = 2500;
+            break;
+    }
+    
+    // 카드 선택 표시
+    document.querySelectorAll('.goal-card').forEach(card => card.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+}
+
+function nextStep(step) {
+    if (step === 2 && selectedRecipes.length === 0) {
+        alert('최소 1개의 음식을 선택해주세요.');
+        return;
+    }
+    
+    showStep(step);
+}
+
+function prevStep(step) {
+    showStep(step);
+}
+
+function showStep(step) {
+    // 모든 단계 숨기기
+    document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    
+    // 현재 단계 표시
+    document.getElementById(`step${step}`).classList.add('active');
+    document.querySelector(`[data-step="${step}"]`).classList.add('active');
+    
+    currentStep = step;
+}
+
+async function generateMealPlan() {
+    const dailyCalories = document.getElementById('dailyCalories').value;
+    const period = document.getElementById('mealPeriod').value;
+    const budget = document.getElementById('dailyBudget').value;
+    const mealsPerDay = document.getElementById('mealsPerDay').value;
+    
+    // 취향 수집
+    const tastes = [];
+    document.querySelectorAll('.taste-preferences input:checked').forEach(el => {
+        tastes.push(el.value);
+    });
+    
+    const dietType = document.querySelector('input[name="dietType"]:checked').value;
+    
+    const preferences = {
+        selectedRecipes: selectedRecipes.map(r => r.id),
+        tastes,
+        dietType,
+        dailyCalories: parseInt(dailyCalories),
+        period,
+        budget: parseInt(budget),
+        mealsPerDay: parseInt(mealsPerDay)
+    };
+    
+    try {
+        showStep(3);
+        document.getElementById('mealPlanPreview').innerHTML = '<div class="text-center"><div class="loading"></div><p>식단을 생성하는 중...</p></div>';
+        
+        const response = await fetch('/api/meal-plan/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(preferences)
+        });
+        
+        const mealPlan = await response.json();
+        currentMealPlan = mealPlan;
+        
+        displayMealPlan(mealPlan);
+        
+    } catch (error) {
+        console.error('식단 생성 실패:', error);
+        alert('식단 생성 중 오류가 발생했습니다.');
+    }
+}
+
+function displayMealPlan(mealPlan) {
+    const container = document.getElementById('mealPlanPreview');
+    const days = mealPlan.period === 'weekly' ? 7 : 30;
+    
+    let html = '<div class="table-responsive"><table class="table table-bordered">';
+    html += '<thead class="table-primary"><tr><th>날짜</th><th>아침</th>';
+    
+    if (mealPlan.mealsPerDay === 3) {
+        html += '<th>점심</th>';
+    }
+    
+    html += '<th>저녁</th><th>일일 칼로리</th><th>일일 비용</th></tr></thead><tbody>';
+    
+    let totalCalories = 0;
+    let totalPrice = 0;
+    
+    for (let i = 0; i < days; i++) {
+        const dayMeals = mealPlan.meals[i];
+        const dayCalories = dayMeals.reduce((sum, meal) => sum + meal.calories, 0);
+        const dayPrice = dayMeals.reduce((sum, meal) => sum + meal.price, 0);
+        
+        totalCalories += dayCalories;
+        totalPrice += dayPrice;
+        
+        html += `<tr>
+            <td class="fw-bold">Day ${i + 1}</td>
+            <td>${dayMeals[0] ? dayMeals[0].name : '-'}</td>`;
+        
+        if (mealPlan.mealsPerDay === 3) {
+            html += `<td>${dayMeals[1] ? dayMeals[1].name : '-'}</td>`;
+        }
+        
+        html += `<td>${dayMeals[dayMeals.length - 1] ? dayMeals[dayMeals.length - 1].name : '-'}</td>
+            <td>${dayCalories}kcal</td>
+            <td>${dayPrice.toLocaleString()}원</td>
+        </tr>`;
+    }
+    
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+    
+    // 요약 정보 업데이트
+    document.getElementById('totalCalories').textContent = `${totalCalories.toLocaleString()}kcal`;
+    document.getElementById('totalPrice').textContent = `${totalPrice.toLocaleString()}원`;
+    document.getElementById('avgCalories').textContent = `${Math.round(totalCalories / days)}kcal`;
+    document.getElementById('avgPrice').textContent = `${Math.round(totalPrice / days).toLocaleString()}원`;
+}
+
+async function regenerateMealPlan() {
+    await generateMealPlan();
+}
+
+async function saveMealPlan() {
+    try {
+        const response = await fetch('/api/meal-plan/save', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(currentMealPlan)
+        });
+        
+        if (response.ok) {
+            showStep(4);
+        } else {
+            alert('식단 저장 중 오류가 발생했습니다.');
+        }
+    } catch (error) {
+        console.error('식단 저장 실패:', error);
+        alert('식단 저장 중 오류가 발생했습니다.');
+    }
+}
+
+function downloadMealPlan() {
+    // PDF 다운로드 기능 (나중에 구현)
+    alert('PDF 다운로드 기능은 곧 제공될 예정입니다.');
+}
+
+function startOver() {
+    selectedRecipes = [];
+    currentMealPlan = null;
+    document.getElementById('selectedCount').textContent = '0';
+    document.querySelectorAll('.recipe-select-card').forEach(card => card.classList.remove('selected'));
+    showStep(1);
+}
+</script>
+
+<style>
+.progress-steps {
+    position: relative;
+}
+
+.progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e9ecef;
+    z-index: 1;
+}
+
+.step {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.step.active .step-circle {
+    background: #007bff;
+    color: white;
+}
+
+.step-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.step.active .step-label {
+    color: #007bff;
+    font-weight: bold;
+}
+
+.wizard-step {
+    display: none;
+}
+
+.wizard-step.active {
+    display: block;
+}
+
+.recipe-select-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.recipe-select-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.recipe-select-card.selected {
+    border-color: #007bff;
+    background: #e3f2fd;
+}
+
+.selection-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: #007bff;
+    display: none;
+}
+
+.recipe-select-card.selected .selection-indicator {
+    display: block;
+}
+
+.goal-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.goal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.goal-card.selected {
+    border-color: #007bff;
+    background: #e3f2fd;
+}
+</style>
+{% endblock %}

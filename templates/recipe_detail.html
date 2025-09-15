@@ -1,0 +1,843 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.name }} - CookLove{% endblock %}
+
+{% block content %}
+<!-- 요리 헤더 -->
+<section class="recipe-header py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="recipe-image bg-white rounded shadow-sm p-3 text-center" style="height: 400px;">
+                    {% if recipe.image_url %}
+                        <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" class="img-fluid h-100" style="object-fit: cover;">
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100">
+                            <i class="fas fa-utensils fa-5x text-muted"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="recipe-info">
+                    <div class="mb-3">
+                        {% for category in recipe.category %}
+                            <span class="badge bg-primary me-2">{{ category }}</span>
+                        {% endfor %}
+                    </div>
+                    <h1 class="display-5 fw-bold mb-3">{{ recipe.name }}</h1>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="text-center p-3 bg-white rounded shadow-sm">
+                                <i class="fas fa-fire text-danger fa-2x mb-2"></i>
+                                <div class="fw-bold">{{ recipe.calories }}kcal</div>
+                                <small class="text-muted">칼로리</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center p-3 bg-white rounded shadow-sm">
+                                <i class="fas fa-won-sign text-success fa-2x mb-2"></i>
+                                <div class="fw-bold">{{ "{:,}".format(recipe.price) }}원</div>
+                                <small class="text-muted">예상 가격</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center p-3 bg-white rounded shadow-sm">
+                                <i class="fas fa-clock text-info fa-2x mb-2"></i>
+                                <div class="fw-bold">{{ recipe.cooking_time }}분</div>
+                                <small class="text-muted">조리 시간</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center p-3 bg-white rounded shadow-sm">
+                                <i class="fas fa-chart-line text-warning fa-2x mb-2"></i>
+                                <div class="fw-bold">{{ recipe.difficulty }}</div>
+                                <small class="text-muted">난이도</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-primary btn-lg" onclick="addToMealPlan({{ recipe.id|default(1) }})">
+                            <i class="fas fa-plus me-2"></i>식단에 추가
+                        </button>
+                        <button class="btn btn-outline-danger btn-lg" onclick="toggleFavorite({{ recipe.id|default(1) }})">
+                            <i class="far fa-heart me-2"></i>즐겨찾기
+                        </button>
+                        <button class="btn btn-outline-secondary btn-lg" onclick="shareRecipe()">
+                            <i class="fas fa-share me-2"></i>공유
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 요리 상세 정보 -->
+<section class="recipe-details py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- 탭 네비게이션 -->
+                <ul class="nav nav-tabs mb-4" id="recipeTabs">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                            <i class="fas fa-star me-2"></i>평점 및 리뷰 (<span id="reviewCount">0</span>)
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#recipe-tab">
+                            <i class="fas fa-list-ol me-2"></i>레시피
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ingredients-tab">
+                            <i class="fas fa-shopping-basket me-2"></i>재료
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nutrition-tab">
+                            <i class="fas fa-chart-pie me-2"></i>영양 정보
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#history-tab">
+                            <i class="fas fa-book me-2"></i>역사 & 팁
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- 탭 콘텐츠 -->
+                <div class="tab-content">
+                    <!-- 레시피 탭 -->
+                    <div class="tab-pane fade show active" id="recipe-tab">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-utensils me-2"></i>조리 방법</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="recipe-steps">
+                                    {% set steps = recipe.recipe_text.split('\n') %}
+                                    {% for step in steps %}
+                                        {% if step.strip() %}
+                                            <div class="step-item d-flex mb-3 p-3 bg-light rounded">
+                                                <div class="step-number bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                                                    {{ loop.index }}
+                                                </div>
+                                                <div class="step-content">
+                                                    <p class="mb-0">{{ step.strip() }}</p>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 재료 탭 -->
+                    <div class="tab-pane fade" id="ingredients-tab">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-shopping-basket me-2"></i>필요한 재료</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for ingredient in recipe.ingredients %}
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex align-items-center p-2 bg-light rounded">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                <span>{{ ingredient }}</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="mt-4 p-3 bg-info bg-opacity-10 rounded">
+                                    <h6 class="text-info"><i class="fas fa-lightbulb me-2"></i>구매 팁</h6>
+                                    <p class="mb-0 small">신선한 재료를 선택하면 더 맛있는 요리를 만들 수 있습니다. 마트에서 구매할 때는 유통기한을 꼭 확인하세요.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 평점 및 리뷰 탭 -->
+                    <div class="tab-pane fade" id="reviews">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>평점 분포</h5>
+                                <div class="rating-summary mb-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="rating-score me-3">
+                                            <span class="h2 mb-0" id="avgRating">0</span>
+                                            <div class="stars" id="avgStars">
+                                                <i class="far fa-star text-warning"></i>
+                                                <i class="far fa-star text-warning"></i>
+                                                <i class="far fa-star text-warning"></i>
+                                                <i class="far fa-star text-warning"></i>
+                                                <i class="far fa-star text-warning"></i>
+                                            </div>
+                                            <small class="text-muted"><span id="totalReviews">0</span>개 리뷰</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 평점 분포 바 -->
+                                    <div class="rating-bars" id="ratingBars">
+                                        <!-- JavaScript로 동적 생성 -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>리뷰 작성</h5>
+                                <div id="reviewFormContainer">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        리뷰를 작성하려면 <a href="/login">로그인</a>이 필요합니다.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- 리뷰 목록 -->
+                        <div class="reviews-list">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>리뷰 (<span id="reviewListCount">0</span>)</h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                        정렬
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="sortReviews('latest')">최신순</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="sortReviews('rating_high')">평점 높은순</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="sortReviews('rating_low')">평점 낮은순</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div id="reviewsList">
+                                <!-- JavaScript로 동적 생성 -->
+                            </div>
+                            
+                            <div class="text-center mt-4" id="loadMoreReviews" style="display: none;">
+                                <button class="btn btn-outline-primary" onclick="loadMoreReviews()">더 많은 리뷰 보기</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 영양 정보 탭 -->
+                    <div class="tab-pane fade" id="nutrition-tab">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>영양 성분 (1인분 기준)</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="nutrition-chart text-center">
+                                            <canvas id="nutritionChart" width="200" height="200"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="nutrition-details">
+                                            <div class="nutrition-item d-flex justify-content-between align-items-center p-3 mb-2 bg-light rounded">
+                                                <span><i class="fas fa-fire text-danger me-2"></i>칼로리</span>
+                                                <strong>{{ recipe.calories }}kcal</strong>
+                                            </div>
+                                            <div class="nutrition-item d-flex justify-content-between align-items-center p-3 mb-2 bg-light rounded">
+                                                <span><i class="fas fa-bread-slice text-warning me-2"></i>탄수화물</span>
+                                                <strong>{{ (recipe.calories * 0.5 / 4) | round | int }}g</strong>
+                                            </div>
+                                            <div class="nutrition-item d-flex justify-content-between align-items-center p-3 mb-2 bg-light rounded">
+                                                <span><i class="fas fa-drumstick-bite text-danger me-2"></i>단백질</span>
+                                                <strong>{{ (recipe.calories * 0.3 / 4) | round | int }}g</strong>
+                                            </div>
+                                            <div class="nutrition-item d-flex justify-content-between align-items-center p-3 mb-2 bg-light rounded">
+                                                <span><i class="fas fa-tint text-success me-2"></i>지방</span>
+                                                <strong>{{ (recipe.calories * 0.2 / 9) | round | int }}g</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 역사 & 팁 탭 -->
+                    <div class="tab-pane fade" id="history-tab">
+                        <div class="row g-4">
+                            {% if recipe.history %}
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h5 class="mb-0"><i class="fas fa-book me-2"></i>요리의 역사</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>{{ recipe.history }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if recipe.tips %}
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-header bg-success text-white">
+                                        <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>요리 팁</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>{{ recipe.tips }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사이드바 -->
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 2rem;">
+                    <!-- 관련 요리 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">비슷한 요리</h5>
+                        </div>
+                        <div class="card-body" id="relatedRecipes">
+                            <!-- JavaScript로 동적 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 요리 평가 -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">이 요리 평가하기</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="rating mb-3">
+                                <i class="fas fa-star text-warning" data-rating="1"></i>
+                                <i class="fas fa-star text-warning" data-rating="2"></i>
+                                <i class="fas fa-star text-warning" data-rating="3"></i>
+                                <i class="far fa-star text-muted" data-rating="4"></i>
+                                <i class="far fa-star text-muted" data-rating="5"></i>
+                            </div>
+                            <p class="text-muted mb-3">평균 4.2/5.0 (128명 평가)</p>
+                            <button class="btn btn-outline-primary btn-sm">평가하기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let recipeId = {{ recipe.id|default(1) }};
+let currentUser = null;
+let currentReviewPage = 1;
+let reviewSort = 'latest';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadRecipeData();
+    loadRelatedRecipes();
+    loadReviews();
+    loadRatingData();
+    checkUserSession();
+});
+
+function loadRecipeData() {
+    // 레시피 데이터 로드 (나중에 구현)
+    console.log('레시피 데이터 로드');
+}
+
+function loadRelatedRecipes() {
+    // 관련 요리 로드
+    try {
+        const category = '{{ recipe.category[0] }}';
+        const response = await fetch(`/api/recipes?category=${encodeURIComponent(category)}&per_page=3`);
+        const data = await response.json();
+        
+        const container = document.getElementById('relatedRecipes');
+        if (data.recipes.length > 0) {
+            container.innerHTML = data.recipes.map(recipe => `
+                <div class="d-flex mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            ${recipe.image_url ? 
+                                `<img src="${recipe.image_url}" alt="${recipe.name}" class="img-fluid rounded">` :
+                                `<i class="fas fa-utensils text-muted"></i>`
+                            }
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1"><a href="/recipe/${recipe.id}" class="text-decoration-none">${recipe.name}</a></h6>
+                        <small class="text-muted">${recipe.calories}kcal • ${recipe.cooking_time}분</small>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = '<p class="text-muted text-center">관련 요리가 없습니다.</p>';
+        }
+    } catch (error) {
+        console.error('관련 요리 로드 실패:', error);
+    }
+}
+
+async function loadReviews() {
+    try {
+        const response = await fetch(`/api/recipes/${recipeId}/reviews?page=${currentReviewPage}`);
+        if (response.ok) {
+            const data = await response.json();
+            displayReviews(data.reviews, currentReviewPage === 1);
+            
+            document.getElementById('reviewCount').textContent = data.total_reviews;
+            document.getElementById('reviewListCount').textContent = data.total_reviews;
+            
+            // 더보기 버튼 표시/숨김
+            const loadMoreBtn = document.getElementById('loadMoreReviews');
+            if (data.page < data.total_pages) {
+                loadMoreBtn.style.display = 'block';
+            } else {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+    } catch (error) {
+        console.error('리뷰 로드 실패:', error);
+    }
+}
+
+async function loadRatingData() {
+    try {
+        const response = await fetch(`/api/recipes/${recipeId}/rating`);
+        if (response.ok) {
+            const data = await response.json();
+            
+            // 평균 평점 표시
+            document.getElementById('avgRating').textContent = data.avg_rating;
+            document.getElementById('totalReviews').textContent = data.total_reviews;
+            
+            // 별점 표시
+            displayStars('avgStars', data.avg_rating);
+            
+            // 평점 분포 바 표시
+            displayRatingBars(data.rating_counts, data.total_reviews);
+        }
+    } catch (error) {
+        console.error('평점 데이터 로드 실패:', error);
+    }
+}
+
+async function checkUserSession() {
+    try {
+        const response = await fetch('/api/user/session');
+        if (response.ok) {
+            const user = await response.json();
+            if (user.id) {
+                currentUser = user;
+                showReviewForm();
+            } else {
+                showLoginPrompt();
+            }
+        } else {
+            showLoginPrompt();
+        }
+    } catch (error) {
+        console.error('세션 확인 실패:', error);
+        showLoginPrompt();
+    }
+}
+
+function createNutritionChart() {
+    const ctx = document.getElementById('nutritionChart');
+    if (!ctx) return;
+    
+    const calories = {{ recipe.calories|default(300) }};
+    const carbs = Math.round(calories * 0.5 / 4);
+    const protein = Math.round(calories * 0.3 / 4);
+    const fat = Math.round(calories * 0.2 / 9);
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['탄수화물', '단백질', '지방'],
+            datasets: [{
+                data: [carbs, protein, fat],
+                backgroundColor: [
+                    '#ffc107',
+                    '#dc3545', 
+                    '#28a745'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+async function loadRelatedRecipes() {
+    try {
+        const category = '{{ recipe.category[0] }}';
+        const response = await fetch(`/api/recipes?category=${encodeURIComponent(category)}&per_page=3`);
+        const data = await response.json();
+        
+        const container = document.getElementById('relatedRecipes');
+        if (data.recipes.length > 0) {
+            container.innerHTML = data.recipes.map(recipe => `
+                <div class="d-flex mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            ${recipe.image_url ? 
+                                `<img src="${recipe.image_url}" alt="${recipe.name}" class="img-fluid rounded">` :
+                                `<i class="fas fa-utensils text-muted"></i>`
+                            }
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1"><a href="/recipe/${recipe.id}" class="text-decoration-none">${recipe.name}</a></h6>
+                        <small class="text-muted">${recipe.calories}kcal • ${recipe.cooking_time}분</small>
+                    </div>
+                </div>
+            `).join('');
+    }
+    
+    const reviewsHTML = reviews.map(review => `
+        <div class="review-item border-bottom py-3" data-review-id="${review.id}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <strong>${review.user_name}</strong>
+                    <div class="stars">
+                        ${generateStarsHTML(review.rating)}
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <small class="text-muted me-2">${review.created_at}</small>
+                    ${currentUser && currentUser.id === review.user_id ? `
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="editReview(${review.id})">수정</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteReview(${review.id})">삭제</a></li>
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+            <p class="mb-0">${review.comment || '별점만 등록되었습니다.'}</p>
+        </div>
+    `).join('');
+    
+    if (replace) {
+        container.innerHTML = reviewsHTML;
+    } else {
+        container.innerHTML += reviewsHTML;
+    }
+}
+
+function displayStars(containerId, rating) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+    
+    let starsHTML = '';
+    for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+            starsHTML += '<i class="fas fa-star text-warning"></i>';
+        } else if (i === fullStars && hasHalfStar) {
+            starsHTML += '<i class="fas fa-star-half-alt text-warning"></i>';
+        } else {
+            starsHTML += '<i class="far fa-star text-warning"></i>';
+        }
+    }
+    container.innerHTML = starsHTML;
+}
+
+function generateStarsHTML(rating) {
+    let starsHTML = '';
+    for (let i = 0; i < 5; i++) {
+        if (i < rating) {
+            starsHTML += '<i class="fas fa-star text-warning"></i>';
+        } else {
+            starsHTML += '<i class="far fa-star text-warning"></i>';
+        }
+    }
+    return starsHTML;
+}
+
+function displayRatingBars(ratingCounts, totalReviews) {
+    const container = document.getElementById('ratingBars');
+    if (!container || totalReviews === 0) return;
+    
+    let barsHTML = '';
+    for (let i = 5; i >= 1; i--) {
+        const count = ratingCounts[i.toString()] || 0;
+        const percentage = Math.round((count / totalReviews) * 100);
+        
+        barsHTML += `
+            <div class="d-flex align-items-center mb-2">
+                <span class="me-2">${i}★</span>
+                <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                    <div class="progress-bar bg-warning" style="width: ${percentage}%"></div>
+                </div>
+                <span class="text-muted">${percentage}%</span>
+            </div>
+        `;
+    }
+    container.innerHTML = barsHTML;
+}
+
+function showReviewForm() {
+    const container = document.getElementById('reviewFormContainer');
+    container.innerHTML = `
+        <form id="reviewForm">
+            <div class="mb-3">
+                <label class="form-label">평점</label>
+                <div class="rating-input">
+                    <i class="far fa-star" data-rating="1"></i>
+                    <i class="far fa-star" data-rating="2"></i>
+                    <i class="far fa-star" data-rating="3"></i>
+                    <i class="far fa-star" data-rating="4"></i>
+                    <i class="far fa-star" data-rating="5"></i>
+                </div>
+                <input type="hidden" id="selectedRating" value="0">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">리뷰</label>
+                <textarea class="form-control" id="reviewComment" rows="4" placeholder="이 요리에 대한 솔직한 후기를 남겨주세요"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">리뷰 등록</button>
+        </form>
+    `;
+    
+    setupRatingInteraction();
+    setupReviewFormSubmit();
+}
+
+function showLoginPrompt() {
+    const container = document.getElementById('reviewFormContainer');
+    container.innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            리뷰를 작성하려면 <a href="/login">로그인</a>이 필요합니다.
+        </div>
+    `;
+}
+
+function setupRatingInteraction() {
+    const stars = document.querySelectorAll('.rating-input .fa-star');
+    let selectedRating = 0;
+    
+    stars.forEach((star, index) => {
+        star.addEventListener('click', function() {
+            selectedRating = index + 1;
+            document.getElementById('selectedRating').value = selectedRating;
+            updateStarDisplay(selectedRating);
+        });
+        
+        star.addEventListener('mouseover', function() {
+            highlightStars(index + 1);
+        });
+    });
+    
+    document.querySelector('.rating-input').addEventListener('mouseleave', function() {
+        updateStarDisplay(selectedRating);
+    });
+}
+
+function updateStarDisplay(rating) {
+    const stars = document.querySelectorAll('.rating-input .fa-star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.remove('far');
+            star.classList.add('fas');
+        } else {
+            star.classList.remove('fas');
+            star.classList.add('far');
+        }
+    });
+}
+
+function highlightStars(rating) {
+    const stars = document.querySelectorAll('.rating-input .fa-star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.remove('far');
+            star.classList.add('fas');
+        } else {
+            star.classList.remove('fas');
+            star.classList.add('far');
+        }
+    });
+}
+
+function setupReviewFormSubmit() {
+    document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const rating = parseInt(document.getElementById('selectedRating').value);
+        const comment = document.getElementById('reviewComment').value.trim();
+        
+        if (rating === 0) {
+            alert('평점을 선택해주세요.');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/recipes/${recipeId}/reviews`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    rating: rating,
+                    comment: comment
+                })
+            });
+            
+            if (response.ok) {
+                alert('리뷰가 등록되었습니다.');
+                currentReviewPage = 1;
+                loadReviews();
+                loadRatingData();
+                this.reset();
+                document.getElementById('selectedRating').value = '0';
+                updateStarDisplay(0);
+            } else {
+                const error = await response.json();
+                alert(error.error || '리뷰 등록에 실패했습니다.');
+            }
+        } catch (error) {
+            console.error('리뷰 등록 실패:', error);
+            alert('리뷰 등록 중 오류가 발생했습니다.');
+        }
+    });
+}
+
+async function loadMoreReviews() {
+    currentReviewPage++;
+    await loadReviews();
+}
+
+function sortReviews(sortType) {
+    reviewSort = sortType;
+    currentReviewPage = 1;
+    loadReviews();
+}
+
+async function deleteReview(reviewId) {
+    if (!confirm('리뷰를 삭제하시겠습니까?')) return;
+    
+    try {
+        const response = await fetch(`/api/reviews/${reviewId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('리뷰가 삭제되었습니다.');
+            currentReviewPage = 1;
+            loadReviews();
+            loadRatingData();
+        } else {
+            const error = await response.json();
+            alert(error.error || '리뷰 삭제에 실패했습니다.');
+        }
+    } catch (error) {
+        console.error('리뷰 삭제 실패:', error);
+        alert('리뷰 삭제 중 오류가 발생했습니다.');
+    }
+}
+
+function addToMealPlan(recipeId) {
+    // 식단에 추가 로직 (나중에 구현)
+    alert('식단에 추가되었습니다! (기능 구현 예정)');
+}
+
+async function toggleFavorite(recipeId) {
+    if (!currentUser) {
+        alert('로그인이 필요합니다.');
+        window.location.href = '/login';
+        return;
+    }
+    
+    try {
+        // 현재 즐겨찾기 상태 확인
+        const favoritesResponse = await fetch('/api/user/favorites');
+        if (!favoritesResponse.ok) {
+            throw new Error('즐겨찾기 목록을 가져올 수 없습니다.');
+        }
+        
+        const favorites = await favoritesResponse.json();
+        const isFavorited = favorites.some(fav => fav.id === recipeId);
+        
+        let response;
+        if (isFavorited) {
+            // 즐겨찾기에서 제거
+            response = await fetch(`/api/user/favorites/${recipeId}`, {
+                method: 'DELETE'
+            });
+        } else {
+            // 즐겨찾기에 추가
+            response = await fetch(`/api/user/favorites/${recipeId}`, {
+                method: 'POST'
+            });
+        }
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert(result.message);
+            
+            // 버튼 상태 업데이트
+            const favoriteBtn = document.querySelector('button[onclick*="toggleFavorite"]');
+            const icon = favoriteBtn.querySelector('i');
+            
+            if (isFavorited) {
+                icon.className = 'far fa-heart me-2';
+                favoriteBtn.innerHTML = '<i class="far fa-heart me-2"></i>즐겨찾기';
+            } else {
+                icon.className = 'fas fa-heart me-2';
+                favoriteBtn.innerHTML = '<i class="fas fa-heart me-2"></i>즐겨찾기 해제';
+            }
+        } else {
+            const error = await response.json();
+            alert(error.error || '즐겨찾기 처리 중 오류가 발생했습니다.');
+        }
+    } catch (error) {
+        console.error('즐겨찾기 토글 실패:', error);
+        alert('즐겨찾기 처리 중 오류가 발생했습니다.');
+    }
+}
+
+function shareRecipe() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ recipe.name }} - CookLove',
+            text: '{{ recipe.name }} 레시피를 확인해보세요!',
+            url: window.location.href
+        });
+    } else {
+        // 폴백: URL 복사
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('링크가 복사되었습니다!');
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}요리 검색 - CookLove{% endblock %}
+
+{% block content %}
+<!-- 검색 헤더 -->
+<section class="search-header bg-light py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="mb-3">요리 검색</h2>
+                <form id="searchForm" class="d-flex gap-2 mb-3">
+                    <input type="text" class="form-control" 
+                           placeholder="요리명, 재료, 카테고리를 입력하세요" 
+                           id="searchInput" value="">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="col-lg-4">
+                <div class="d-flex gap-2 justify-content-end">
+                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                        <i class="fas fa-filter me-2"></i>필터
+                    </button>
+                    <select class="form-select" id="sortSelect" style="width: auto;">
+                        <option value="name">이름순</option>
+                        <option value="calories">칼로리순</option>
+                        <option value="price">가격순</option>
+                        <option value="time">조리시간순</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 카테고리 탭 -->
+<section class="category-tabs py-3 bg-white border-bottom">
+    <div class="container">
+        <ul class="nav nav-pills justify-content-center" id="categoryTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-category="">전체</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="한식">한식</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="양식">양식</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="일식">일식</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="중식">중식</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="디저트">디저트</button>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- 검색 결과 -->
+<section class="search-results py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div id="resultsInfo">
+                <span class="text-muted">검색 결과를 불러오는 중...</span>
+            </div>
+        </div>
+        
+        <div class="row g-4" id="recipesContainer">
+            <!-- 요리 카드들이 JavaScript로 동적 생성됩니다 -->
+        </div>
+        
+        <!-- 페이지네이션 -->
+        <div id="paginationContainer" class="mt-5">
+            <!-- 페이지네이션이 JavaScript로 동적 생성됩니다 -->
+        </div>
+    </div>
+</section>
+
+<!-- 필터 모달 -->
+<div class="modal fade" id="filterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">검색 필터</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">칼로리 범위</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="number" class="form-control" placeholder="최소" id="minCalories">
+                        </div>
+                        <div class="col-6">
+                            <input type="number" class="form-control" placeholder="최대" id="maxCalories">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">가격 범위</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="number" class="form-control" placeholder="최소" id="minPrice">
+                        </div>
+                        <div class="col-6">
+                            <input type="number" class="form-control" placeholder="최대" id="maxPrice">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">조리 시간</label>
+                    <select class="form-select" id="cookingTime">
+                        <option value="">전체</option>
+                        <option value="15">15분 이하</option>
+                        <option value="30">30분 이하</option>
+                        <option value="60">1시간 이하</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">난이도</label>
+                    <div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" value="쉬움" id="difficultyEasy">
+                            <label class="form-check-label" for="difficultyEasy">쉬움</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" value="중간" id="difficultyMedium">
+                            <label class="form-check-label" for="difficultyMedium">중간</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" value="어려움" id="difficultyHard">
+                            <label class="form-check-label" for="difficultyHard">어려움</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">포함 재료</label>
+                    <input type="text" class="form-control" placeholder="예: 닭고기, 양파, 마늘" id="ingredientsFilter">
+                    <small class="form-text text-muted">쉼표로 구분하여 여러 재료를 입력하세요</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">정렬 방식</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <select class="form-select" id="sortByFilter">
+                                <option value="name">이름순</option>
+                                <option value="calories">칼로리순</option>
+                                <option value="price">가격순</option>
+                                <option value="cooking_time">조리시간순</option>
+                                <option value="created_at">등록일순</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select class="form-select" id="sortOrderFilter">
+                                <option value="asc">오름차순</option>
+                                <option value="desc">내림차순</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="clearFilters()">초기화</button>
+                <button type="button" class="btn btn-primary" onclick="applyFilters()" data-bs-dismiss="modal">적용</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPage = 1;
+let currentCategory = '';
+let currentSearch = '';
+let currentFilters = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // URL 파라미터에서 검색어와 카테고리 가져오기
+    const urlParams = new URLSearchParams(window.location.search);
+    currentSearch = urlParams.get('search') || '';
+    currentCategory = urlParams.get('category') || '';
+    currentPage = parseInt(urlParams.get('page')) || 1;
+    
+    // 검색 입력창에 검색어 설정
+    document.getElementById('searchInput').value = currentSearch;
+    
+    // 카테고리 탭 활성화
+    updateCategoryTabs();
+    
+    // 요리 데이터 로드
+    loadRecipes();
+    
+    // 이벤트 리스너 설정
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // 검색 폼
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        currentSearch = document.getElementById('searchInput').value;
+        currentPage = 1;
+        loadRecipes();
+        updateURL();
+    });
+    
+    // 카테고리 탭
+    document.querySelectorAll('#categoryTabs button').forEach(button => {
+        button.addEventListener('click', function() {
+            currentCategory = this.dataset.category || '';
+            currentPage = 1;
+            updateCategoryTabs();
+            loadRecipes();
+            updateURL();
+        });
+    });
+    
+    // 정렬 선택
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        currentPage = 1;
+        loadRecipes();
+    });
+}
+
+function updateCategoryTabs() {
+    document.querySelectorAll('#categoryTabs button').forEach(button => {
+        button.classList.remove('active');
+        if (button.dataset.category === currentCategory) {
+            button.classList.add('active');
+        }
+    });
+}
+
+async function loadRecipes() {
+    const container = document.getElementById('recipesContainer');
+    const resultsInfo = document.getElementById('resultsInfo');
+    
+    // 로딩 표시
+    container.innerHTML = '<div class="col-12 text-center"><div class="loading"></div></div>';
+    resultsInfo.innerHTML = '<span class="text-muted">검색 중...</span>';
+    
+    try {
+        // API 파라미터 구성
+        const params = new URLSearchParams({
+            page: currentPage,
+            per_page: 12
+        });
+        
+        if (currentSearch) params.append('search', currentSearch);
+        if (currentCategory) params.append('category', currentCategory);
+        
+        // 필터 적용
+        Object.keys(currentFilters).forEach(key => {
+            if (currentFilters[key] !== null && currentFilters[key] !== '') {
+                params.append(key, currentFilters[key]);
+            }
+        });
+        
+        // 정렬 옵션 추가
+        const sortBy = document.getElementById('sortSelect')?.value || currentFilters.sort_by || 'name';
+        const sortOrder = currentFilters.sort_order || 'asc';
+        params.append('sort_by', sortBy);
+        params.append('sort_order', sortOrder);
+        
+        const response = await fetch(`/api/recipes?${params}`);
+        const data = await response.json();
+        
+        // 결과 정보 업데이트
+        resultsInfo.innerHTML = `
+            <span class="text-muted">총 ${data.total}개의 요리 (${data.current_page}/${data.pages} 페이지)</span>
+        `;
+        
+        // 요리 카드 생성
+        if (data.recipes.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">검색 결과가 없습니다</h4>
+                    <p class="text-muted">다른 검색어나 필터를 시도해보세요.</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = data.recipes.map(recipe => createRecipeCard(recipe)).join('');
+        }
+        
+        // 페이지네이션 생성
+        createPagination(data.current_page, data.pages);
+        
+    } catch (error) {
+        console.error('요리 데이터 로드 실패:', error);
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger">
+                    데이터를 불러오는 중 오류가 발생했습니다.
+                </div>
+            </div>
+        `;
+    }
+}
+
+function createRecipeCard(recipe) {
+    return `
+        <div class="col-md-6 col-lg-4">
+            <div class="card recipe-card h-100 border-0 shadow-sm">
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                     style="height: 200px;">
+                    ${recipe.image_url ? 
+                        `<img src="${recipe.image_url}" alt="${recipe.name}" class="img-fluid">` :
+                        `<i class="fas fa-utensils fa-3x text-muted"></i>`
+                    }
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">${recipe.name}</h5>
+                    <div class="recipe-info mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-fire me-1"></i>${recipe.calories}kcal
+                            <i class="fas fa-won-sign ms-3 me-1"></i>${recipe.price.toLocaleString()}원
+                            <i class="fas fa-clock ms-3 me-1"></i>${recipe.cooking_time}분
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        ${recipe.category.map(cat => `<span class="badge bg-secondary me-1">${cat}</span>`).join('')}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-info">${recipe.difficulty}</span>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary me-2" 
+                                    onclick="toggleFavorite(${recipe.id})">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <a href="/recipe/${recipe.id}" class="btn btn-sm btn-primary">상세보기</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function createPagination(currentPage, totalPages) {
+    const container = document.getElementById('paginationContainer');
+    
+    if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+    
+    let pagination = '<nav><ul class="pagination justify-content-center">';
+    
+    // 이전 페이지
+    if (currentPage > 1) {
+        pagination += `<li class="page-item">
+            <button class="page-link" onclick="goToPage(${currentPage - 1})">이전</button>
+        </li>`;
+    }
+    
+    // 페이지 번호
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const active = i === currentPage ? 'active' : '';
+        pagination += `<li class="page-item ${active}">
+            <button class="page-link" onclick="goToPage(${i})">${i}</button>
+        </li>`;
+    }
+    
+    // 다음 페이지
+    if (currentPage < totalPages) {
+        pagination += `<li class="page-item">
+            <button class="page-link" onclick="goToPage(${currentPage + 1})">다음</button>
+        </li>`;
+    }
+    
+    pagination += '</ul></nav>';
+    container.innerHTML = pagination;
+}
+
+function goToPage(page) {
+    currentPage = page;
+    loadRecipes();
+    updateURL();
+    window.scrollTo(0, 0);
+}
+
+function updateURL() {
+    const params = new URLSearchParams();
+    
+    if (currentSearch) params.append('search', currentSearch);
+    if (currentCategory) params.append('category', currentCategory);
+    if (currentPage > 1) params.append('page', currentPage);
+    
+    const newURL = `/recipes${params.toString() ? '?' + params.toString() : ''}`;
+    window.history.pushState({}, '', newURL);
+}
+
+function applyFilters() {
+    currentFilters = {
+        min_calories: document.getElementById('minCalories').value,
+        max_calories: document.getElementById('maxCalories').value,
+        min_price: document.getElementById('minPrice').value,
+        max_price: document.getElementById('maxPrice').value,
+        max_cooking_time: document.getElementById('cookingTime').value,
+        ingredients: document.getElementById('ingredientsFilter').value,
+        sort_by: document.getElementById('sortByFilter').value,
+        sort_order: document.getElementById('sortOrderFilter').value
+    };
+    
+    // 난이도 필터
+    const difficulties = [];
+    if (document.getElementById('difficultyEasy').checked) difficulties.push('쉬움');
+    if (document.getElementById('difficultyMedium').checked) difficulties.push('중간');
+    if (document.getElementById('difficultyHard').checked) difficulties.push('어려움');
+    
+    if (difficulties.length > 0) {
+        currentFilters.difficulty = difficulties.join(',');
+    }
+    
+    // 메인 정렬 선택박스도 업데이트
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+        sortSelect.value = currentFilters.sort_by;
+    }
+    
+    currentPage = 1;
+    loadRecipes();
+}
+
+function clearFilters() {
+    currentFilters = {};
+    document.getElementById('minCalories').value = '';
+    document.getElementById('maxCalories').value = '';
+    document.getElementById('minPrice').value = '';
+    document.getElementById('maxPrice').value = '';
+    document.getElementById('cookingTime').value = '';
+    document.getElementById('ingredientsFilter').value = '';
+    document.getElementById('sortByFilter').value = 'name';
+    document.getElementById('sortOrderFilter').value = 'asc';
+    document.getElementById('difficultyEasy').checked = false;
+    document.getElementById('difficultyMedium').checked = false;
+    document.getElementById('difficultyHard').checked = false;
+    
+    // 메인 정렬 선택박스도 초기화
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+        sortSelect.value = 'name';
+    }
+}
+
+async function toggleFavorite(recipeId) {
+    // 로그인 확인 로직은 나중에 구현
+    console.log('즐겨찾기 토글:', recipeId);
+}
+</script>
+{% endblock %}

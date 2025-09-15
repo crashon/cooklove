@@ -1,0 +1,13 @@
+[project]
+name = "cooklove"
+version = "0.1.0"
+description = "요리&식단 웹사이트 - 맞춤 식단 생성 서비스"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.0.0",
+    "flask-sqlalchemy>=3.1.0",
+    "flask-cors>=4.0.0",
+    "bcrypt>=4.0.0",
+    "python-dotenv>=1.0.0"
+]

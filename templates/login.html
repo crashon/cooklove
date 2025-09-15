@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}로그인 - CookLove{% endblock %}
+
+{% block content %}
+<section class="auth-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="fas fa-utensils me-2"></i>CookLove 로그인
+                        </h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">이메일</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">비밀번호</label>
+                                <input type="password" class="form-control" id="password" required>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember">
+                                <label class="form-check-label" for="remember">로그인 상태 유지</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">로그인</button>
+                        </form>
+                        
+                        <div class="text-center">
+                            <p class="mb-2">계정이 없으신가요?</p>
+                            <a href="/register" class="btn btn-outline-primary">회원가입</a>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <p class="text-muted mb-3">소셜 로그인</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-danger" onclick="socialLogin('google')">
+                                    <i class="fab fa-google me-2"></i>Google로 로그인
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="socialLogin('facebook')">
+                                    <i class="fab fa-facebook me-2"></i>Facebook으로 로그인
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 데모 계정 안내 -->
+                <div class="card border-0 shadow-sm mt-3">
+                    <div class="card-body text-center">
+                        <h6 class="text-primary">데모 계정으로 체험하기</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <p class="small text-muted mb-1"><strong>관리자</strong></p>
+                                <p class="small text-muted mb-2">admin@cooklove.com</p>
+                                <p class="small text-muted mb-3">admin123</p>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="fillAdminAccount()">
+                                    관리자 계정
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <p class="small text-muted mb-1"><strong>요리사</strong></p>
+                                <p class="small text-muted mb-2">chef@cooklove.com</p>
+                                <p class="small text-muted mb-3">chef123</p>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="fillChefAccount()">
+                                    요리사 계정
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember').checked;
+    
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password, remember })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('로그인 성공!');
+            window.location.href = '/';
+        } else {
+            alert(result.message || '로그인 실패');
+        }
+    } catch (error) {
+        console.error('로그인 오류:', error);
+        alert('로그인 중 오류가 발생했습니다.');
+    }
+});
+
+function fillAdminAccount() {
+    document.getElementById('email').value = 'admin@cooklove.com';
+    document.getElementById('password').value = 'admin123';
+}
+
+function fillChefAccount() {
+    document.getElementById('email').value = 'chef@cooklove.com';
+    document.getElementById('password').value = 'chef123';
+}
+
+function socialLogin(provider) {
+    alert(`${provider} 로그인은 곧 제공될 예정입니다.`);
+}
+</script>
+{% endblock %}

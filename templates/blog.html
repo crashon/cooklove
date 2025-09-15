@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}건강 블로그 - CookLove{% endblock %}
+
+{% block content %}
+<!-- 블로그 헤더 -->
+<section class="blog-header py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold mb-3">건강 블로그</h1>
+                <p class="lead text-muted">요리와 건강에 관한 유용한 정보를 제공합니다</p>
+            </div>
+            <div class="col-lg-4 text-end">
+                <div class="blog-stats">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">24</h4>
+                            <small class="text-muted">건강 팁</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">18</h4>
+                            <small class="text-muted">요리 가이드</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 카테고리 탭 -->
+<section class="blog-categories py-3 bg-white border-bottom">
+    <div class="container">
+        <ul class="nav nav-pills justify-content-center" id="blogTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-category="">전체</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="health">건강 정보</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="cooking">요리 팁</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="nutrition">영양 가이드</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-category="diet">다이어트</button>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- 블로그 콘텐츠 -->
+<section class="blog-content py-5">
+    <div class="container">
+        <div class="row">
+            <!-- 메인 콘텐츠 -->
+            <div class="col-lg-8">
+                <div id="blogPosts">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+                
+                <!-- 페이지네이션 -->
+                <div id="blogPagination" class="mt-5">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+            </div>
+            
+            <!-- 사이드바 -->
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 2rem;">
+                    <!-- 인기 글 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-fire me-2"></i>인기 글</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="popular-post mb-3">
+                                <h6><a href="#" class="text-decoration-none">김치의 놀라운 건강 효능 5가지</a></h6>
+                                <small class="text-muted">조회수 1,234 • 2일 전</small>
+                            </div>
+                            <div class="popular-post mb-3">
+                                <h6><a href="#" class="text-decoration-none">다이어트에 좋은 저칼로리 요리법</a></h6>
+                                <small class="text-muted">조회수 987 • 3일 전</small>
+                            </div>
+                            <div class="popular-post mb-3">
+                                <h6><a href="#" class="text-decoration-none">단백질 섭취의 중요성과 요리법</a></h6>
+                                <small class="text-muted">조회수 756 • 5일 전</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 카테고리 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-tags me-2"></i>카테고리</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>건강 정보</span>
+                                <span class="badge bg-primary">12</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>요리 팁</span>
+                                <span class="badge bg-primary">8</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>영양 가이드</span>
+                                <span class="badge bg-primary">6</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>다이어트</span>
+                                <span class="badge bg-primary">4</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 뉴스레터 구독 -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>뉴스레터</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="small mb-3">새로운 건강 정보와 요리 팁을 이메일로 받아보세요!</p>
+                            <form id="newsletterForm">
+                                <div class="input-group mb-3">
+                                    <input type="email" class="form-control" placeholder="이메일 주소" required>
+                                    <button class="btn btn-warning" type="submit">구독</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentCategory = '';
+let currentPage = 1;
+
+// 샘플 블로그 데이터
+const blogPosts = [
+    {
+        id: 1,
+        title: "김치의 놀라운 건강 효능 5가지",
+        category: "health",
+        excerpt: "발효식품인 김치가 우리 몸에 미치는 긍정적인 영향을 알아보세요. 장 건강부터 면역력 강화까지...",
+        content: `김치는 한국의 대표적인 발효식품으로, 다양한 건강 효능을 가지고 있습니다.
+
+1. **장 건강 개선**: 김치에 포함된 유산균이 장내 환경을 개선합니다.
+2. **면역력 강화**: 비타민 C와 항산화 성분이 풍부합니다.
+3. **다이어트 효과**: 낮은 칼로리와 높은 식이섬유로 포만감을 줍니다.
+4. **혈당 조절**: 발효 과정에서 생성되는 성분이 혈당 상승을 억제합니다.
+5. **항암 효과**: 마늘, 생강 등의 항암 성분이 포함되어 있습니다.`,
+        author: "영양사 김건강",
+        date: "2025-09-05",
+        views: 1234,
+        image: null
+    },
+    {
+        id: 2,
+        title: "다이어트에 좋은 저칼로리 요리법",
+        category: "diet",
+        excerpt: "맛있으면서도 칼로리가 낮은 요리법을 소개합니다. 건강한 다이어트의 시작은 올바른 식단부터...",
+        content: `다이어트 중에도 맛있게 먹을 수 있는 저칼로리 요리법을 소개합니다.
+
+**닭가슴살 샐러드 (280kcal)**
+- 닭가슴살 150g을 삶아 찢기
+- 각종 채소와 함께 섞기
+- 올리브오일 드레싱 사용
+
+**두부 스테이크 (200kcal)**
+- 두부를 팬에 구워 겉면을 바삭하게
+- 간장 소스로 간하기
+- 브로콜리와 함께 서빙
+
+**채소 볶음 (150kcal)**
+- 다양한 색깔의 채소 사용
+- 최소한의 기름으로 볶기
+- 마늘과 생강으로 풍미 더하기`,
+        author: "요리연구가 박다이어트",
+        date: "2025-09-04",
+        views: 987,
+        image: null
+    },
+    {
+        id: 3,
+        title: "단백질 섭취의 중요성과 요리법",
+        category: "nutrition",
+        excerpt: "우리 몸에 꼭 필요한 단백질, 얼마나 섭취해야 하고 어떤 음식으로 보충할 수 있을까요?",
+        content: `단백질은 우리 몸의 근육, 피부, 머리카락 등을 구성하는 중요한 영양소입니다.
+
+**하루 권장 섭취량**
+- 성인 남성: 체중 1kg당 1.2g
+- 성인 여성: 체중 1kg당 1.0g
+- 운동하는 사람: 체중 1kg당 1.6-2.2g
+
+**고단백 요리법**
+1. **연어 구이**: 오메가-3와 함께 양질의 단백질
+2. **두부 조림**: 식물성 단백질의 대표
+3. **계란찜**: 완전단백질 공급원
+4. **콩나물 무침**: 저렴하고 영양가 높은 선택
+
+단백질은 한 번에 많이 섭취하기보다는 하루 종일 골고루 나누어 섭취하는 것이 좋습니다.`,
+        author: "영양학 박사 이단백",
+        date: "2025-09-03",
+        views: 756,
+        image: null
+    },
+    {
+        id: 4,
+        title: "올바른 칼로리 계산법과 식단 관리",
+        category: "health",
+        excerpt: "건강한 체중 관리를 위한 칼로리 계산법과 실용적인 식단 관리 팁을 알아보세요.",
+        content: `건강한 체중 관리의 핵심은 올바른 칼로리 관리입니다.
+
+**기초대사율 계산법**
+- 남성: 88.362 + (13.397 × 체중kg) + (4.799 × 키cm) - (5.677 × 나이)
+- 여성: 447.593 + (9.247 × 체중kg) + (3.098 × 키cm) - (4.330 × 나이)
+
+**활동량에 따른 총 칼로리**
+- 좌식 생활: 기초대사율 × 1.2
+- 가벼운 활동: 기초대사율 × 1.375
+- 보통 활동: 기초대사율 × 1.55
+- 활발한 활동: 기초대사율 × 1.725
+
+**식단 관리 팁**
+1. 하루 3끼 규칙적으로 섭취
+2. 탄수화물:단백질:지방 = 5:3:2 비율
+3. 충분한 수분 섭취 (하루 2L 이상)
+4. 가공식품 줄이고 자연식품 늘리기`,
+        author: "임상영양사 최칼로리",
+        date: "2025-09-02",
+        views: 543,
+        image: null
+    },
+    {
+        id: 5,
+        title: "집에서 쉽게 만드는 발효식품",
+        category: "cooking",
+        excerpt: "건강에 좋은 발효식품을 집에서 직접 만들어보세요. 요거트부터 김치까지 간단한 레시피 공개!",
+        content: `집에서 쉽게 만들 수 있는 발효식품 레시피를 소개합니다.
+
+**홈메이드 요거트**
+재료: 우유 1L, 플레인 요거트 2큰술
+1. 우유를 80도까지 가열 후 40도로 식히기
+2. 플레인 요거트 넣고 잘 섞기
+3. 따뜻한 곳에서 6-8시간 발효
+4. 냉장고에서 보관
+
+**간단한 물김치**
+재료: 배추, 무, 소금, 마늘, 생강
+1. 채소를 소금물에 절이기
+2. 마늘, 생강 우린 물 준비
+3. 절인 채소와 양념물 섞기
+4. 실온에서 1-2일 발효 후 냉장보관
+
+발효식품은 장 건강에 도움이 되는 유산균이 풍부하여 면역력 강화에 효과적입니다.`,
+        author: "발효 전문가 김발효",
+        date: "2025-09-01",
+        views: 432,
+        image: null
+    }
+];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadCategories();
+    loadBlogPosts();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // 카테고리 탭 이벤트
+    document.querySelectorAll('#blogTabs button').forEach(button => {
+        button.addEventListener('click', function() {
+            currentCategory = this.dataset.category || '';
+            currentPage = 1;
+            updateCategoryTabs();
+            loadBlogPosts();
+        });
+    });
+    
+    // 뉴스레터 구독
+    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('뉴스레터 구독이 완료되었습니다!');
+        this.reset();
+    });
+}
+
+function updateCategoryTabs() {
+    document.querySelectorAll('#blogTabs button').forEach(button => {
+        button.classList.remove('active');
+        if (button.dataset.category === currentCategory) {
+            button.classList.add('active');
+        }
+    });
+}
+
+async function loadBlogPosts() {
+    const container = document.getElementById('blogPosts');
+    
+    try {
+        const response = await fetch(`/api/blog/posts?category=${currentCategory}&page=${currentPage}`);
+        if (response.ok) {
+            const data = await response.json();
+            
+            if (data.posts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">해당 카테고리의 글이 없습니다</h4>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = data.posts.map(post => createBlogPostCard(post)).join('');
+            
+            // 페이지네이션 생성
+            createBlogPagination(data.total, data.per_page, data.total_pages);
+        }
+    } catch (error) {
+        console.error('블로그 포스트 로드 실패:', error);
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h4 class="text-muted">블로그 글을 불러오는 중 오류가 발생했습니다</h4>
+            </div>
+        `;
+    }
+}
+
+function createBlogPostCard(post) {
+    const categoryNames = {
+        'health': '건강 정보',
+        'cooking': '요리 팁',
+        'nutrition': '영양 가이드',
+        'diet': '다이어트'
+    };
+    
+    const categoryColors = {
+        'health': 'success',
+        'cooking': 'primary',
+        'nutrition': 'info',
+        'diet': 'warning'
+    };
+    
+    return `
+        <article class="blog-post-card card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-${categoryColors[post.category] || 'secondary'}">${categoryNames[post.category] || post.category}</span>
+                    <small class="text-muted">
+                        <i class="fas fa-eye me-1"></i>${post.views.toLocaleString()}
+                        <i class="fas fa-calendar ms-3 me-1"></i>${formatDate(post.date)}
+                    </small>
+                </div>
+                
+                <h2 class="card-title h4 mb-3">
+                    <a href="#" class="text-decoration-none" onclick="openBlogPost(${post.id})">${post.title}</a>
+                </h2>
+                
+                <p class="card-text text-muted mb-3">${post.excerpt}</p>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-user me-1"></i>${post.author}
+                    </small>
+                    <button class="btn btn-outline-primary btn-sm" onclick="openBlogPost(${post.id})">
+                        자세히 보기 <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+function createBlogPagination(totalPosts, postsPerPage) {
+    const container = document.getElementById('blogPagination');
+    const totalPages = Math.ceil(totalPosts / postsPerPage);
+    
+    if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+    
+    let pagination = '<nav><ul class="pagination justify-content-center">';
+    
+    // 이전 페이지
+    if (currentPage > 1) {
+        pagination += `<li class="page-item">
+            <button class="page-link" onclick="goToBlogPage(${currentPage - 1})">이전</button>
+        </li>`;
+    }
+    
+    // 페이지 번호
+    for (let i = 1; i <= totalPages; i++) {
+        const active = i === currentPage ? 'active' : '';
+        pagination += `<li class="page-item ${active}">
+            <button class="page-link" onclick="goToBlogPage(${i})">${i}</button>
+        </li>`;
+    }
+    
+    // 다음 페이지
+    if (currentPage < totalPages) {
+        pagination += `<li class="page-item">
+            <button class="page-link" onclick="goToBlogPage(${currentPage + 1})">다음</button>
+        </li>`;
+    }
+    
+    pagination += '</ul></nav>';
+    container.innerHTML = pagination;
+}
+
+function goToBlogPage(page) {
+    currentPage = page;
+    loadBlogPosts();
+    window.scrollTo(0, 0);
+}
+
+function openBlogPost(postId) {
+    const post = blogPosts.find(p => p.id === postId);
+    if (!post) return;
+    
+    // 모달로 블로그 포스트 내용 표시
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">${post.title}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>${post.author}
+                            <i class="fas fa-calendar ms-3 me-1"></i>${formatDate(post.date)}
+                            <i class="fas fa-eye ms-3 me-1"></i>${post.views.toLocaleString()}
+                        </small>
+                    </div>
+                    <div class="blog-content">
+                        ${post.content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    <button type="button" class="btn btn-primary" onclick="shareBlogPost(${post.id})">공유하기</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    const bsModal = new bootstrap.Modal(modal);
+    bsModal.show();
+    
+    // 모달이 닫힐 때 DOM에서 제거
+    modal.addEventListener('hidden.bs.modal', function() {
+        document.body.removeChild(modal);
+    });
+}
+
+function shareBlogPost(postId) {
+    const post = blogPosts.find(p => p.id === postId);
+    if (navigator.share) {
+        navigator.share({
+            title: post.title,
+            text: post.excerpt,
+            url: window.location.href
+        });
+    } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('링크가 복사되었습니다!');
+        });
+    }
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 1) return '어제';
+    if (diffDays < 7) return `${diffDays}일 전`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)}주 전`;
+    
+    return date.toLocaleDateString('ko-KR');
+}
+</script>
+{% endblock %}
